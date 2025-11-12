@@ -4,7 +4,7 @@
 --   language client configuration
 --
 -- file: ~/.config/nvim/lua/lsp.lua
--- v2.0 / 2023.05.24
+-- v2.1 / 2024.11.10
 --
 -- (c) 2023 Bernd Busse
 --
@@ -102,9 +102,7 @@ vim.lsp.config("rust_analyzer", coq.lsp_ensure_capabilities({
   cmd = { "rustup", "run", "stable", "rust-analyzer" },
   settings = {
     ['rust-analyzer'] = {
-      checkOnSave = {
-        allTargets = false,
-      },
+      checkOnSave = false,
       completion = {
         autoimport = { enable = true },
         autoself = { enable = true },

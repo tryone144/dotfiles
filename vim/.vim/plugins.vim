@@ -76,7 +76,7 @@ if !in_vscode
         " nvim-treesitter - advanced parsing and highlighting
         Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 
-        Plug 'saecki/crates.nvim', { 'tag': 'v0.4.0', 'on': ['BufRead Cargo.toml'] }
+        Plug 'saecki/crates.nvim', { 'tag': 'stable', 'on': ['BufRead Cargo.toml'] }
 
         " coq - fast autocomlete
         Plug 'ms-jpq/coq_nvim', {'branch': 'coq'}
