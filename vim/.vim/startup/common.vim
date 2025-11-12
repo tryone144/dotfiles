@@ -47,6 +47,8 @@ set ttimeoutlen=0
 set updatetime=400
 set shortmess=aFc
 
+set diffopt+=internal,indent-heuristic,algorithm:patience
+
 set hlsearch
 set incsearch
 " reset last search
