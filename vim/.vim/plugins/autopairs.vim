@@ -14,5 +14,6 @@ let g:AutoPairsShortcutToggle = ''
 let g:AutoPairsShortcutFastWrap = '<C-w>'
 let g:AutoPairsShortcutJump = '<C-a>'
 let g:AutoPairsShortcutBackInsert = '<C-b>'
+let g:AutoPairsMapCh = 0
 
 "" vim:fdm=marker:fdl=0

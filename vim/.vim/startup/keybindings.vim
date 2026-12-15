@@ -100,7 +100,7 @@ inoremap <silent> <expr><Esc> pumvisible() ? "\<C-e><Esc>": "\<Esc>"
 inoremap <silent> <expr><BS> pumvisible() ? "\<C-e><BS>" : "\<BS>"
 
 " codeium trigger
-nnoremap <silent> <expr><C-c> codeium#Enabled() ? "\<Cmd>CodeiumDisable<CR>" : "\<Cmd>CodeiumEnable<CR>"
+nnoremap <silent> <expr><C-c> codeium#Enabled() ? "\<Cmd>CodeiumDisable<CR>\<Cmd>echomsg 'Codeium disabled'<CR>" : "\<Cmd>CodeiumEnable<CR>\<Cmd>echomsg 'Codeium enabled'<CR>"
 inoremap <silent> <C-c> <Cmd>call codeium#CycleOrComplete()<CR>
 inoremap <silent> <C-x> <Cmd>call codeium#Clear()<CR>
 inoremap <silent> <expr><Tab> codeium#Enabled() ? codeium#Accept() : "\<Tab>"
