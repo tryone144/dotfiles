@@ -67,6 +67,15 @@ action = "SpawnNewInstance"
 key = "T"
 mods = "Control|Shift"
 
+[[keyboard.bindings]]
+# Shift+Enter: emit the kitty CSI-u code for shift+enter (ESC[13;2u) so apps
+# can distinguish it from plain Enter. tmux (extended-keys on) parses the
+# incoming sequence and forwards it to the pane; opencode binds it to
+# input.newline. This works independent of tmux's outer negotiation.
+key = "Return"
+mods = "Shift"
+chars = "\u001b[13;2u"
+
 [scrolling]
 history = 16384
 multiplier = 3
