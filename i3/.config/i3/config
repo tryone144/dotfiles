@@ -22,8 +22,10 @@ set $neo4 Mod3
 floating_modifier $mod
 
 # outputs
-set $left-mon       DVI-D-0
-set $right-mon      HDMI-0
+set $bigscreen      DP-0
+set $left-mon       DP-0-L
+set $right-mon      DP-0-R
+set $vert-mon       HDMI-0
 set $notebook       eDP1
 set $dock           DP2-2
 set $beamer-vga     DP2
@@ -51,11 +53,11 @@ set $ws_9           9
 # workspace 10: Music       # \uF001
 set $ws_0           10
 
-workspace $ws_1 output $left-mon $notebook
-workspace $ws_7 output $right-mon $notebook
+workspace $ws_1 output $left-mon $big-screen $notebook
+workspace $ws_7 output $vert-mon $notebook
 workspace $ws_8 output $right-mon $notebook
-workspace $ws_9 output $right-mon $notebook
-workspace $ws_0 output $right-mon $notebook
+workspace $ws_9 output $vert-mon $notebook
+workspace $ws_0 output $vert-mon $notebook
 
 
 #################
@@ -67,8 +69,8 @@ bindsym $mod+Shift+r    reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Control+r  restart
 # exit i3 (logs you out of your X session)
-bindsym $mod+Shift+q    exec --no-startup-id ${WM_SCRIPTS}/poweroff.sh
-bindsym $mod+Shift+x    exec --no-startup-id ${WM_SCRIPTS}/poweroff.sh
+bindsym $mod+Shift+q    exec --no-startup-id albert show "system "
+bindsym $mod+Shift+x    exec --no-startup-id albert show "system "
 # show i3bar with systray
 bindsym $mod+t          bar mode toggle tray
 
@@ -84,7 +86,7 @@ exec_always --no-startup-id nitrogen --restore &
 exec_always --no-startup-id systemctl --user start i3.target &
 
 # start htop, KeePassXC
-exec --no-startup-id i3-msg 'exec --no-startup-id alacritty -e htop; exec --no-startup-id keepassxc;' &
+exec --no-startup-id i3-msg 'exec --no-startup-id alacritty -T htop -e htop; exec --no-startup-id keepassxc;' &
 
 
 #############
@@ -98,8 +100,10 @@ bindsym $mod+Return     exec --no-startup-id alacritty
 bindsym $mod+n          exec firefox
 
 # start rofi launcher
-bindsym --release $mod+d        exec --no-startup-id "rofi -theme launcher -show drun"
-bindsym --release $mod+Shift+d  exec --no-startup-id "rofi -theme launcher -show run"
+#bindsym --release $mod+d        exec --no-startup-id "rofi -theme launcher -show drun"
+#bindsym --release $mod+Shift+d  exec --no-startup-id "rofi -theme launcher -show run"
+# albert launcher (as on stretchfix)
+bindsym --release $mod+d        exec --no-startup-id albert show
 
 # lock screen
 bindsym --release $mod+Shift+Delete exec --no-startup-id loginctl lock-session
@@ -118,15 +122,14 @@ bindsym XF86AudioLowerVolume    exec --no-startup-id ${WM_SCRIPTS}/volume.sh low
 bindsym XF86AudioMute           exec --no-startup-id ${WM_SCRIPTS}/volume.sh toggle
 
 # media player controls
-bindsym XF86AudioPlay   exec --no-startup-id ${WM_SCRIPTS}/mediactl.sh toggle
-bindsym XF86AudioStop   exec --no-startup-id ${WM_SCRIPTS}/mediactl.sh stop
-bindsym XF86AudioPrev   exec --no-startup-id ${WM_SCRIPTS}/mediactl.sh prev
-bindsym XF86AudioNext   exec --no-startup-id ${WM_SCRIPTS}/mediactl.sh next
+bindsym XF86AudioPlay   exec --no-startup-id ${WM_SCRIPTS}/mediactl toggle
+bindsym XF86AudioStop   exec --no-startup-id ${WM_SCRIPTS}/mediactl stop
+bindsym XF86AudioPrev   exec --no-startup-id ${WM_SCRIPTS}/mediactl prev
+bindsym XF86AudioNext   exec --no-startup-id ${WM_SCRIPTS}/mediactl next
 
 # xrandr tools
 bindsym XF86Display     exec --no-startup-id ${WM_SCRIPTS}/xrotate.sh
 bindsym XF86Explorer    exec --no-startup-id ${WM_SCRIPTS}/beamer.sh
-
 
 #####################
 ## CLIENT CONTROLS ##
@@ -191,12 +194,14 @@ bindsym $mod+a          focus parent
 bindsym $mod+Shift+a    focus child
 
 # switch to outputs
-bindsym $mod+F1         focus output $left-mon; focus output $notebook
+bindsym $mod+F1         focus output $bigscreen; focus output $left-mon; focus output $notebook
 bindsym $mod+F2         focus output $right-mon; focus output $dock; focus output $beamer-vga; focus output $beamer-hdmi
+bindsym $mod+F3         focus output $vert-mon
 
 # move workspaces
-bindsym $mod+Shift+F1   move workspace to output $left-mon; move workspace to output $notebook
+bindsym $mod+Shift+F1   move workspace to output $bigscreen; move workspace to output $left-mon; move workspace to output $notebook
 bindsym $mod+Shift+F2   move workspace to output $right-mon; move workspace to output $dock; move workspace to output $beamer-vga; move workspace to output $beamer-hdmi
+bindsym $mod+Shift+F3   move workspace to output $vert-mon
 
 # switch to workspace
 bindsym $mod+1          workspace $ws_1
@@ -244,7 +249,6 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-
 ##############
 ## THEMEING ##
 ##############
@@ -262,6 +266,9 @@ workspace_layout stacking
 
 # delete window titlebar
 for_window [class="^.*"] border pixel 1
+
+# albert launcher: no border (must come after the catch-all above)
+for_window [class="^albert$"] border none
 
 # default gaps [i3-gapps-next]
 gaps inner 10
@@ -281,7 +288,7 @@ for_window [class="^KeePassXC$" window_type=dialog] floating disable, move windo
 bindsym $mod+minus [class="^KeePassXC$"] scratchpad show, resize set 1280 720, move position center
 
 # put utilities on their ws
-for_window [class="^Termite$" title="^htop"] move window to workspace $ws_7
+for_window [class="^Alacritty$" title="^htop"] move window to workspace $ws_7
 for_window [class="^Evolution$" instance="^evolution$"] move window to workspace $ws_9
 for_window [class="^TelegramDesktop$" instance="^telegram-desktop$"] move window to workspace $ws_9
 for_window [class="^Pavucontrol$" instance="^pavucontrol$"] move window to workspace $ws_0
