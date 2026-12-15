@@ -1,0 +1,81 @@
+#!/bin/bash
+#
+# WMScripts
+# Helper to lock screen (and do the related stuff)
+#   needs: [i3lock]
+#
+# file: ~/.config/wmscripts/lockscreen
+# v2.0 / 2024.08.15
+#
+# (c) 2024 Bernd Busse
+#
+
+has_backlight="$( which xbacklight 2>/dev/null )"
+dpy="${DISPLAY/:/_}"
+
+keepassxc_service="org.keepassxc.KeePassXC.MainWindow"
+
+i3lock_options="-i ${WM_SCRIPTS}/lockscreen@${HOSTNAME}.png -t -c 343434"
+
+# === SETUP BEFORE LOCKING =================================
+function pre_lock {
+    # lock all open KeePassXC databases
+    qdbus "${keepassxc_service}" /keepassxc org.keepassxc.KeePassXC.MainWindow.lockAllDatabases
+
+    # pause dunst notifications
+    pkill -u ${USER} -USR1 dunst
+
+    # dim screen
+    if [[ -n "${has_backlight}" ]]; then
+        back_val="$(( $(xbacklight -get | cut -d '.' -f 1) + 1))"
+        xbacklight -time 500 -steps 50 -set 1 &
+        sleep 0.2
+    fi
+
+    # force dpms on (with shorter 20s timeout)
+    xset +dpms
+    xset dpms 20 20 20
+    xset dpms force off
+}
+
+# === RESTORE AFTER LOCKING ================================
+function post_lock {
+    # restore dpms settings (5min timeout)
+    xset dpms 600 600 600
+    xset dpms force on
+
+    # resume dunst notifications
+    pkill -u ${USER} -USR2 dunst
+
+    # undim screen
+    if [[ -n "${has_backlight}" ]]; then
+        xbacklight -time 500 -steps 50 -set ${back_val} &
+        sleep 0.2
+    fi
+}
+trap post_lock TERM INT EXIT
+
+# === LOCK THE SCREEN ======================================
+pre_lock
+qdbus --system --literal "org.freedesktop.login1" /org/freedesktop/login1 org.freedesktop.login1.Manager.ListInhibitors
+
+if [[ -n "${XSS_SLEEP_LOCK_FD}" ]] && [[ -e "/dev/fd/${XSS_SLEEP_LOCK_FD:--1}" ]]; then
+    # logind is waiting for notification of succesfull locker start by closing the fd
+
+    function kill_i3lock { pkill -xu "$EUID" "$@" i3lock; }
+    trap kill_i3lock TERM INT
+
+    # start locker in the background, will close the inherited lock fd when its ready
+    i3lock --nofork ${i3lock_options} &
+    declare i3lock_pid=$!
+
+    # now close our fd to indicate we started the locker,
+    # ready to sleep after the locker has closed it as well
+    exec {XSS_SLEEP_LOCK_FD}<&-
+
+    # wait for locker to finish
+    waitpid -e ${i3lock_pid}
+else
+    # just run the locker
+    i3lock --nofork ${i3lock_options}
+fi
